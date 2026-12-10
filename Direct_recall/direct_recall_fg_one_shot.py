@@ -489,6 +489,7 @@ def classification_probe_one_shot(
 def plot_all_entity_panels(
     regression_scores,
     classification_scores,
+    stds_by_entity,
     output_path,
 ):
     """
@@ -561,13 +562,24 @@ def plot_all_entity_panels(
             len(scores)
         )
 
-        ax.plot(
+        line, = ax.plot(
             layers,
             scores,
             marker='o',
             markersize=3,
             linewidth=1,
         )
+
+        stds = np.asarray(stds_by_entity[entity_type], dtype=float)
+        ax.fill_between(
+            layers,
+            scores - stds,
+            scores + stds,
+            color=line.get_color(),
+            alpha=0.20,
+            label='±1 SD across support evaluations',
+        )
+        ax.legend(loc='best', fontsize=7)
 
         # R^2 = 0 reference line
         if metric_name == 'R^2':
@@ -910,6 +922,7 @@ def main():
     plot_all_entity_panels(
         regression_scores,
         classification_scores,
+        {**regression_stds, **classification_stds},
         os.path.join(
             OUTPUT_DIR,
             'direct_recall_fg_multigroup_one_shot_all_panels.png',
